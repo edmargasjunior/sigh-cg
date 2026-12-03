@@ -1,0 +1,33 @@
+# SIGH-CG — Regras do Projeto (Cursor)
+# Sistema Integrado de Gestão e Hospedagem da Casa da Glória — IGC/UFMG, Diamantina/MG
+
+## Contexto
+- Protótipo navegável em `docs/` (GitHub Pages: branch main -> /docs).
+- Sistema oficial futuro: hospedagem LOCAL no IGC (rede interna, internet instável,
+  paredes históricas de pedra/adobe) => offline-first é requisito, não opcional.
+
+## Protótipo (docs/) — regras inegociáveis
+- SOMENTE HTML5 + CSS3 + Vanilla JS. Sem frameworks, sem bundler, sem CDN em runtime.
+  Exceção: `docs/qrcode.js` (lib leve, vendorizada/local, MIT — Kazuhiko Arase).
+- Caminhos ESTRITAMENTE relativos: `./styles.css`, `./app.js`, `./manifest.json`,
+  `./sw.js`, `./icons/...`. NUNCA iniciar caminho com `/` (GitHub Pages em subdiretório).
+- `start_url`/`scope` do manifest sempre `./`. Service Worker com escopo relativo.
+- Persistência do protótipo: `localStorage` (chave `sighcg.db.v1`). Sempre oferecer
+  "Resetar Dados de Demonstração" restaurando a seed fictícia.
+- QR Code sempre gerado localmente em <canvas> (nunca API externa).
+- Mobile-first, linguagem simples para servidores leigos, pt-BR em toda UI e comentários.
+
+## Sistema oficial (futuro)
+- `backend/`: Python 3.12 + FastAPI + SQLAlchemy 2 + Pydantic v2 + Alembic.
+- `database/`: PostgreSQL 16; schema em SQL versionado; nunca confiar em ORM auto-create em produção.
+- `docker/`: Docker Compose (api + db) para servidor local do IGC; sem dependência de nuvem.
+- Autenticação futura: institucional UFMG (SSO) + perfis RBAC:
+  visitante, hospede, docente, recepcao, governanca, portaria, diretoria, admin.
+- Dados pessoais (alunos/hóspedes): LGPD — minimização, log de acesso, sem CPF em QR Code.
+  QR Code carrega apenas protocolo opaco; validação é no servidor/local.
+
+## Convenções
+- Comentários e documentação em português. Identificadores de código em inglês ou pt-BR consistente por arquivo.
+- Valores monetários em centavos (inteiro) no backend; no protótipo, formatar BRL com Intl.
+- Cores institucionais: Terracota Colonial #8B3A2B, Azul UFMG/Minas #1E3A5F, Fundo Areia/Pedra #F8F6F2.
+- Acessibilidade: foco visível, contraste AA, alvos de toque >= 44px, labels sempre visíveis.

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1E3A5F">
+<meta name="description" content="SIGH-CG — Visitação, hospedagem e operação offline da Casa da Glória, IGC/UFMG, Diamantina/MG">
+<title>SIGH-CG | Casa da Glória — IGC/UFMG</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <img src="./icons/icon.svg" alt="" width="54" height="54">
+    <div>
+      <p class="kicker">IGC/UFMG · DIAMANTINA/MG · PATRIMÔNIO HISTÓRICO</p>
+      <h1>Casa da Glória</h1>
+      <p class="sub">Visitação, hospedagem e trabalho de campo — mesmo sem internet.</p>
+    </div>
+    <span id="netBadge" class="badge online">● Online</span>
+  </div>
+  <!-- Seletor das 2 grandes jornadas -->
+  <nav class="jornada" aria-label="Escolha a jornada">
+    <button id="jPublico" class="jbtn ativo" type="button">🌎 Portal Público</button>
+    <button id="jInst" class="jbtn" type="button">🏛️ Acesso Institucional UFMG &amp; Operação</button>
+  </nav>
+</header>
+
+<div id="offlineBar" class="offline-bar oculto">📴 Modo Offline simulado — tudo está sendo salvo neste aparelho e será sincronizado quando a internet voltar.</div>
+
+<nav id="tabs" class="tabs" aria-label="Serviços"></nav>
+<main id="app">
+
+  <!-- 1. VISITAÇÃO -->
+  <section id="tab-visita" class="painel">
+    <h2>🎟️ Visitação Diurna</h2>
+    <p class="ajuda">Escolha o dia e o turno. Limite de <strong>30 visitantes por turno</strong> para proteger o patrimônio.</p>
+    <form id="formVisita" class="card">
+      <label>Nome do visitante <input required name="nome" autocomplete="name" placeholder="Ex.: Maria da Silva"></label>
+      <div class="grid2">
+        <label>Data <input required type="date" name="data"></label>
+        <label>Turno
+          <select name="turno"><option value="manha">Manhã · 09h–12h</option><option value="tarde">Tarde · 14h–17h</option></select>
+        </label>
+      </div>
+      <p id="cotaInfo" class="cota" role="status"></p>
+      <fieldset><legend>Tipo de ingresso</legend>
+        <label class="radio"><input type="radio" name="tipo" value="inteira" checked> Inteira — R$ 20,00</label>
+        <label class="radio"><input type="radio" name="tipo" value="meia"> Meia Estudante — R$ 10,00</label>
+        <label class="radio"><input type="radio" name="tipo" value="isento"> Isento (idoso, criança até 6, comunidade UFMG)</label>
+      </fieldset>
+      <label>Quantidade <input type="number" name="qtd" min="1" max="10" value="1"></label>
+      <div class="pix oculto" data-pix></div>
+      <button class="btn primario" type="submit">Gerar PIX e emitir bilhete</button>
+    </form>
+    <div id="visitaResultado"></div>
+  </section>
+
+  <!-- 2. HOSPEDAGEM -->
+  <section id="tab-hospedagem" class="painel oculto">
+    <h2>🛏️ Hospedagem</h2>
+    <form id="formHosp" class="card">
+      <label>Nome completo <input required name="nome" placeholder="Ex.: João Pereira"></label>
+      <label>Seu perfil
+        <select name="perfil" id="perfilHosp">
+          <option value="externo">Público Externo — datas festivas (Vesperata, Festival de Inverno, feriados) · R$ 180,00/diária</option>
+          <option value="ufmg-lazer">Comunidade UFMG (lazer / fora de serviço) · R$ 70,00/diária</option>
+          <option value="ufmg-trabalho">Docente / TAE UFMG a trabalho · Isento (R$ 0,00)</option>
+        </select>
+      </label>
+      <div id="campoScdp" class="oculto"><label>Nº SCDP / Autorização <input name="scdp" placeholder="Ex.: SCDP 12345/2026"></label></div>
+      <div id="avisoExterno" class="aviso oculto">⏱️ Em datas festivas o PIX expira em <strong>2 horas</strong>. Ao confirmar, você aceita as <strong>regras de preservação do patrimônio histórico</strong> e o <strong>ECA</strong> (menores somente acompanhados dos responsáveis).
+        <label class="radio"><input type="checkbox" id="aceiteExterno"> Li e aceito as regras acima</label>
+      </div>
+      <div class="grid2">
+        <label>Check-in <input required type="date" name="checkin"></label>
+        <label>Check-out <input required type="date" name="checkout"></label>
+      </div>
+      <label>Leito disponível <select name="leito" id="selectLeito"></select></label>
+      <p id="hospTotal" class="cota" role="status"></p>
+      <div class="pix oculto" data-pix></div>
+      <button class="btn primario" type="submit">Reservar e gerar voucher</button>
+    </form>
+    <div id="hospResultado"></div>
+  </section>
+
+  <!-- 3. TURMAS DE CAMPO -->
+  <section id="tab-turmas" class="painel oculto">
+    <h2>🎒 Reserva em Lote — Turmas de Campo</h2>
+    <p class="ajuda">Docente UFMG: informe a disciplina e cole a lista. O sistema distribui nas alas Feminina/Masculina, detecta duplicidades e emite vouchers isentos em lote.</p>
+    <form id="formTurma" class="card">
+      <label>Docente responsável <input required name="docente" placeholder="Ex.: Profa. Dra. Ana Rocha"></label>
+      <label>Disciplina <input required name="disciplina" value="GEOL-402 Cartografia de Campo"></label>
+      <div class="grid2">
+        <label>Chegada <input required type="date" name="checkin"></label>
+        <label>Saída <input required type="date" name="checkout"></label>
+      </div>
+      <label>Lista de alunos — um por linha: <code>Nome; F</code> ou <code>Nome; M</code>
+        <textarea name="alunos" id="listaAlunos" rows="8" placeholder="Ana Souza; F&#10;Bruno Lima; M"></textarea>
+      </label>
+      <button class="btn secundario" type="button" id="btnExemploAlunos">Preencher Lista de Exemplo com 12 Alunos</button>
+      <div class="pix oculto" data-pix></div>
+      <button class="btn primario" type="submit">Distribuir leitos e gerar vouchers em lote</button>
+    </form>
+    <div id="turmaResultado"></div>
+  </section>
+
+  <!-- 4. ESPAÇOS EXTERNOS PJ -->
+  <section id="tab-eventos" class="painel oculto">
+    <h2>🏢 Locação de Espaços Externos — Empresas (PJ)</h2>
+    <p class="ajuda">Isto gera apenas um <strong>Protocolo de Manifestação de Interesse</strong> para análise da Diretoria do IGC. <strong>Nenhuma data é bloqueada</strong> antes da aprovação.</p>
+    <form id="formEvento" class="card">
+      <label>Razão Social <input required name="razao" placeholder="Ex.: Eventos Serra Ltda."></label>
+      <label>CNPJ <input required name="cnpj" inputmode="numeric" placeholder="00.000.000/0001-00"></label>
+      <label>Espaço pretendido
+        <select name="espaco"><option>Pátio do Bloco I</option><option>Jardim Histórico</option><option>Pátio do Bloco I + Jardim Histórico</option></select>
+      </label>
+      <div class="grid2">
+        <label>Data do evento <input required type="date" name="data"></label>
+        <label>Público estimado <input required type="number" name="publico" min="1" value="100"></label>
+      </div>
+      <div class="grid3">
+        <label>Montagem <input required type="time" name="montagem" value="07:00"></label>
+        <label>Evento <input required type="time" name="evento" value="18:00"></label>
+        <label>Desmontagem <input required type="time" name="desmontagem" value="23:00"></label>
+      </div>
+      <button class="btn primario" type="submit">Enviar Manifestação de Interesse</button>
+    </form>
+    <div id="eventoResultado"></div>
+  </section>
+
+  <!-- 5. OPERAÇÃO -->
+  <section id="tab-operacao" class="painel oculto">
+    <h2>🛎️ Painel Operacional — Recepção, Portaria &amp; Governança</h2>
+    <label class="switch card"><span><strong>Simular Modo Offline</strong><br><small>Sem internet na Casa da Glória (paredes de pedra/adobe)</small></span>
+      <input type="checkbox" id="switchOffline"><span class="slider" aria-hidden="true"></span>
+    </label>
+
+    <div class="card">
+      <h3>🚪 Portaria — Leitor de QR Code</h3>
+      <p class="ajuda">Digite/cole o protocolo ou toque num código abaixo para testar sem câmera.</p>
+      <div class="leitor"><input id="codigoPortaria" placeholder="Ex.: VIS-2026-XXXX" aria-label="Código do ingresso ou voucher"><button class="btn primario" id="btnValidar" type="button">Validar</button></div>
+      <div id="atalhosPortaria" class="atalhos"></div>
+      <div id="portariaResultado"></div>
+      <h4>Histórico de movimentações (chaves/enxoval)</h4>
+      <ul id="historico" class="historico"></ul>
+    </div>
+
+    <div class="card">
+      <h3>🗺️ Mapa Visual de Leitos</h3>
+      <div class="legenda">
+        <span><i class="ponto livre"></i>Livre/Limpo</span><span><i class="ponto limpeza"></i>Aguardando Limpeza</span>
+        <span><i class="ponto acad"></i>Ocupado Acadêmico</span><span><i class="ponto tur"></i>Ocupado Turista/Evento</span>
+        <span><i class="ponto manut"></i>Manutenção</span>
+      </div>
+      <div id="rack"></div>
+      <div id="leitoDetalhe"></div>
+    </div>
+
+    <div class="card">
+      <h3>📋 Eventos Externos — Aprovação &amp; Vistoria (Diretoria)</h3>
+      <div id="listaEventosOp"></div>
+    </div>
+  </section>
+
+  <section class="card meus">
+    <h3>📱 Meus bilhetes, vouchers e protocolos (neste aparelho)</h3>
+    <div id="meusItens"><p class="ajuda">Nada emitido ainda. Suas emissões aparecem aqui com QR Code, mesmo offline.</p></div>
+  </section>
+</main>
+
+<footer>
+  <p>Casa da Glória · IGC/UFMG · Diamantina/MG — Protótipo de demonstração com dados fictícios.</p>
+  <button id="btnInstalar" class="btn secundario oculto" type="button">📲 Instalar aplicativo</button>
+  <button id="btnReset" class="btn perigo" type="button">↺ Resetar Dados de Demonstração</button>
+</footer>
+
+<div id="toast" class="toast oculto" role="status"></div>
+<script src="./qrcode.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

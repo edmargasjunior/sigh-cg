@@ -1,0 +1,29 @@
+# SIGH-CG — servidor local do IGC (sem dependência de nuvem)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sighcg
+      POSTGRES_USER: sighcg
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-troque_em_producao}
+    volumes:
+      - sighcg_db:/var/lib/postgresql/data
+      - ../database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ../database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sighcg"]
+      interval: 5s
+      retries: 10
+  api:
+    build:
+      context: ../backend
+      dockerfile: ../docker/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://sighcg:${POSTGRES_PASSWORD:-troque_em_producao}@db:5432/sighcg
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  sighcg_db:
